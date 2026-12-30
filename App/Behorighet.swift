@@ -1,8 +1,8 @@
 import AppKit
 import ApplicationServices
 
-/// Behörigheten att styra andra appar. Från macOS 27.3 går den att ge för en app i taget, och Fönsterplats
-/// ber aldrig om mer än de appar vars fönster ska flyttas. Äldre macOS har bara en behörighet för allt.
+/// Behörigheten att styra andra appar. Från macOS 27.3 ges den för alla appar eller för utvalda, och
+/// Fönsterplats fungerar med båda. Äldre macOS har bara en behörighet för allt.
 enum Behorighet {
     static func far(styra app: NSRunningApplication?) -> Bool {
         guard let id = app?.bundleIdentifier else { return false }
@@ -33,13 +33,16 @@ enum Behorighet {
         let r = NSAlert()
         r.messageText = "Fönsterplats får inte flytta fönster i \(vilka) än"
         r.informativeText = """
-            Så här tillåter du det i Systeminställningar:
+            Så här tillåter du det en gång för alla appar:
 
-            1. Klicka på ⓘ vid Fönsterplats.
-            2. Klicka på + och välj \(vilka).
-            3. Klicka på Klar och tryck kortkommandot igen.
+            1. Klicka på + under listan och välj Fönsterplats. Finns appen redan där tar du först bort den med −.
+            2. Välj Förbigå systemskydd.
+            3. Klicka på OK på alla rader och sedan på knappen längst ned.
 
-            Finns Fönsterplats inte i listan? Klicka på + under listan, välj Fönsterplats och sedan Välj appar.
+            macOS har ingen mindre behörighet för att flytta fönster i alla appar, så rutan räknar upp mycket annat. \
+            Fönsterplats läser bara var fönstren ligger och flyttar dem.
+
+            Vill du bara tillåta några appar väljer du Välj appar i steg 2.
             """
         r.addButton(withTitle: "Öppna inställningen")
         r.addButton(withTitle: "Inte nu")

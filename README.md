@@ -20,11 +20,13 @@ tredjedelar av bredden från vänster eller höger.
 Fönster som Fönsterplats har lagt på plats följer med när layouten eller bredden
 ändras. Flyttar man ett fönster själv släpper Fönsterplats det.
 
-Från macOS 27.3 väljer du själv vilka appar Fönsterplats får styra. Första gången du
-flyttar ett fönster i en app som inte är tillåten visar Fönsterplats var du lägger
-till den: Systeminställningar > Integritet och säkerhet > Förbigå skydd för system
-och appar. Appen ber aldrig om att få styra alla appar. I äldre macOS finns bara en
-behörighet för allt (Hjälpmedel). Appen gör inga nätanrop.
+Appen behöver behörighet att styra andra appar, annars kan den inte flytta deras
+fönster. Från macOS 27.3 ger du den under Systeminställningar > Integritet och
+säkerhet > Förbigå skydd för system och appar: klicka på +, välj Fönsterplats och
+sedan Förbigå systemskydd för alla appar, eller Välj appar för några utvalda. I äldre
+macOS heter det Hjälpmedel. Behörigheten är bred och macOS har ingen mindre som räcker
+för alla appar. Appen använder den bara till att läsa var fönstren ligger och flytta
+dem, och den gör inga nätanrop.
 
 ## Bygga
 
