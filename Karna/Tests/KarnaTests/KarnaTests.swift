@@ -68,6 +68,40 @@ final class KarnaTests: XCTestCase {
         XCTAssertEqual(v.ruta(for: .del(2), i: laptop, mellanrum: 0), v.ruta(for: .del(1), i: laptop, mellanrum: 0))
     }
 
+    func testFonsterSomInteGarAttKrympaFarPlats() {
+        // Finder på laptopen: delen är 493 punkter men fönstret blir aldrig smalare än 567.
+        let v = Skarmval(layout: .tvaDelar)
+        let m = [1: CGSize(width: 567, height: 0)]
+        let a = v.ruta(for: .del(0), i: laptop, mellanrum: 8, minsta: m)
+        let b = v.ruta(for: .del(1), i: laptop, mellanrum: 8, minsta: m)
+        XCTAssertGreaterThanOrEqual(b.width, 567)
+        XCTAssertLessThan(b.width, 571)
+        XCTAssertEqual(b.minX - a.maxX, 8, accuracy: 1)
+        XCTAssertEqual(b.maxX, laptop.maxX - 8, accuracy: 1)
+    }
+
+    func testAnpassningTackerAlltidHelaSkarmen() {
+        for l in Layout.allCases {
+            for i in 0..<l.antal {
+                let v = Skarmval(layout: l)
+                let m = [i: CGSize(width: 800, height: 500)]
+                let r = (0..<l.antal).map { v.ruta(for: .del($0), i: laptop, mellanrum: 0, minsta: m) }
+                XCTAssertEqual(r.reduce(0) { $0 + $1.width * $1.height }, laptop.width * laptop.height, accuracy: 3000, l.namn)
+                XCTAssertGreaterThanOrEqual(r[i].width, 800, l.namn)
+                XCTAssertGreaterThanOrEqual(r[i].height, 500, l.namn)
+            }
+        }
+    }
+
+    func testJamka() {
+        XCTAssertEqual(Skarmval.jamka([0.5, 0.5], minsta: [0, 0]), [0.5, 0.5])
+        XCTAssertEqual(Skarmval.jamka([0.5, 0.5], minsta: [0.7, 0.6]), [0.5, 0.5], "får inte plats")
+        let r = Skarmval.jamka([0.25, 0.5, 0.25], minsta: [0.4, 0, 0.24])
+        XCTAssertEqual(r[0], 0.4, accuracy: 1e-9)
+        XCTAssertEqual(r[2], 0.24, accuracy: 1e-9)
+        XCTAssertEqual(r.reduce(0, +), 1, accuracy: 1e-9)
+    }
+
     func testAndraBredd() {
         var v = Skarmval(layout: .bredMitt)
         XCTAssertTrue(v.andra(steg: 0.05))

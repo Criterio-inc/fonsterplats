@@ -17,6 +17,9 @@ Skärmar som är minst dubbelt så breda som höga börjar med Bred mitt, andra 
 Två delar. I layouter utan tre spalter eller rader ger ⌃⌥4 och ⌃⌥5 två
 tredjedelar av bredden från vänster eller höger.
 
+Vissa fönster går inte att göra hur smala som helst. Då får de den bredd de behöver,
+och fönstret bredvid blir så mycket smalare.
+
 Fönster som Fönsterplats har lagt på plats följer med när layouten eller bredden
 ändras. Flyttar man ett fönster själv släpper Fönsterplats det.
 

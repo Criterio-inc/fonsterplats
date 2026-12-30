@@ -19,6 +19,38 @@ enum Prov {
         return false
     }
 
+    /// Ett fönster som inte går att göra smalt bredvid ett vanligt, som Finder bredvid mejlen på en laptop.
+    private static func tvaFonster(_ a: NSWindow, _ fa: Fonster) -> Int {
+        a.contentMinSize = CGSize(width: 100, height: 100)
+        let b = NSWindow(contentRect: CGRect(x: 300, y: 300, width: 700, height: 300),
+                         styleMask: [.titled, .closable, .resizable, .miniaturizable], backing: .buffered, defer: false)
+        b.isReleasedWhenClosed = false
+        b.orderFrontRegardless()
+        func vanta() { RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.05)) }
+        vanta()
+        let jag = ProcessInfo.processInfo.processIdentifier
+        guard let fb = Fonster.alla(i: jag).first(where: { $0.garAttFlytta && $0 != fa }) else { return 1 }
+        var fel = 0
+        for s in Skarm.alla() {
+            for l in [Layout.tvaDelar, .bredMitt, .storVanster] {
+                let del = (s.yta.width - 24) * (l == .tvaDelar ? 1.0 / 3 : l == .bredMitt ? 0.25 : 0.5)
+                b.contentMinSize = CGSize(width: (del + 75).rounded(), height: 100)
+                for ordning in [[(fa, 0), (fb, 1)], [(fb, 1), (fa, 0)]] {
+                    let o = Ordnare { _ in Skarmval(layout: l) }
+                    o.efterFlytt = vanta
+                    // I bred mitt är delen till höger den smala.
+                    for (f, d) in ordning { o.lagg(f, .del(d == 1 && l == .bredMitt ? 2 : l == .bredMitt ? 1 : d), pa: s) }
+                    guard let ra = fa.ruta, let rb = fb.ruta else { return fel + 1 }
+                    let ok = !ra.intersects(rb) && rb.width >= b.contentMinSize.width - 1
+                        && abs(rb.minX - ra.maxX - Installningar.mellanrum) <= 2 && s.yta.contains(rb) && s.yta.contains(ra)
+                    print("\(ok ? "ok " : "FEL") \(s.namn) \(l.namn): \(Int(ra.width)) + \(Int(rb.width)) punkter")
+                    if !ok { fel += 1; print("   \(ra) \(rb)") }
+                }
+            }
+        }
+        return fel
+    }
+
     private static func bilder(till mapp: URL) {
         for (lage, utseende) in [("ljust", NSAppearance.Name.aqua), ("morkt", .darkAqua)] {
             for l in Layout.allCases {
@@ -69,6 +101,7 @@ enum Prov {
                 }
             }
         }
+        fel += tvaFonster(f, eget)
         print("\(antal) flyttar, \(fel) fel")
         exit(fel == 0 ? 0 : 1)
     }
