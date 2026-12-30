@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Bygger Karmen, signerar med Developer ID och kan installera i /Applications.
+# Bygger Fonsterplats, signerar med Developer ID och kan installera i /Applications.
 #   scripts/bygg.sh               bygg och signera
 #   scripts/bygg.sh --installera  dessutom: spara förra versionen som zip, installera, starta
 set -euo pipefail
@@ -7,11 +7,11 @@ cd "${0:A:h}/.."
 
 # Certifikatet väljs med hash: "PÁR" i namnet kodas om och hittas inte.
 IDENTITET=5F58695D630552C980E2CFF2D70463BD219F3B47
-APP=build/Build/Products/Release/Karmen.app
-MAL=/Applications/Karmen.app
+APP=build/Build/Products/Release/Fonsterplats.app
+MAL=/Applications/Fonsterplats.app
 
 xcodegen generate --quiet
-xcodebuild -project Karmen.xcodeproj -scheme Karmen -configuration Release \
+xcodebuild -project Fonsterplats.xcodeproj -scheme Fonsterplats -configuration Release \
   -derivedDataPath build -destination 'generic/platform=macOS' CODE_SIGN_IDENTITY=- build -quiet
 
 # Bara ASCII-filnamn inuti appen, annars räknas den som skadad när den flyttas.
@@ -23,16 +23,16 @@ fi
 
 codesign --force --options runtime --timestamp -s "$IDENTITET" "$APP"
 codesign --verify --strict --verbose=1 "$APP"
-echo "Byggd: $APP ($(lipo -archs "$APP/Contents/MacOS/Karmen"))"
+echo "Byggd: $APP ($(lipo -archs "$APP/Contents/MacOS/Fonsterplats"))"
 
 if [[ "${1:-}" == "--installera" ]]; then
   # Den gamla versionen sparas som zip. En andra .app med samma bundle-id förvirrar macOS.
   if [[ -d "$MAL/Contents" ]]; then
-    mkdir -p ~/Backups/karmen
-    rm -f ~/Backups/karmen/Karmen-forra.zip
-    ditto -c -k --keepParent "$MAL" ~/Backups/karmen/Karmen-forra.zip
+    mkdir -p ~/Backups/fonsterplats
+    rm -f ~/Backups/fonsterplats/Fonsterplats-forra.zip
+    ditto -c -k --keepParent "$MAL" ~/Backups/fonsterplats/Fonsterplats-forra.zip
   fi
-  pkill -x Karmen 2>/dev/null || true
+  pkill -x Fonsterplats 2>/dev/null || true
   sleep 0.5
   # Appmappen står kvar och bara innehållet byts, så att inloggningsobjektet hittar rätt.
   mkdir -p "$MAL"
@@ -44,7 +44,7 @@ if [[ "${1:-}" == "--installera" ]]; then
   codesign --verify --strict "$MAL"
   # macOS klipper ikonen i appens egen icns med sin egen form, och då försvinner glasets kantlinje.
   # Samma bild sätts därför som anpassad ikon, som visas som den är. Först efter den strikta kontrollen.
-  swift ~/.claude/skills/ikonfamiljen/scripts/sattikon.swift "$MAL" App/Karmen.icns >/dev/null 2>&1 || true
+  swift ~/.claude/skills/ikonfamiljen/scripts/sattikon.swift "$MAL" App/Fonsterplats.icns >/dev/null 2>&1 || true
   open "$MAL"
   echo "Installerad och startad: $MAL"
 fi

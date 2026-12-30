@@ -1,4 +1,4 @@
-name: Karmen
+name: Fonsterplats
 options:
   bundleIdPrefix: se.critero
   deploymentTarget:
@@ -10,7 +10,7 @@ packages:
     path: Karna
 
 targets:
-  Karmen:
+  Fonsterplats:
     type: application
     platform: macOS
     sources:
@@ -19,8 +19,8 @@ targets:
       - package: Karna
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: se.critero.karmen
-        PRODUCT_NAME: Karmen
+        PRODUCT_BUNDLE_IDENTIFIER: se.critero.fonsterplats
+        PRODUCT_NAME: Fonsterplats
         MARKETING_VERSION: 0.1.0
         CURRENT_PROJECT_VERSION: 1
         SWIFT_VERSION: "5.0"
@@ -36,9 +36,11 @@ targets:
     info:
       path: Config/Info.plist
       properties:
-        CFBundleName: Karmen
-        CFBundleDisplayName: Karmen
-        CFBundleIconFile: Karmen
+        CFBundleName: Fönsterplats
+        CFBundleDisplayName: Fonsterplats
+        # Måste vara lika med filnamnet, annars hoppar Finder över namnet med ö i App/*.lproj.
+        LSHasLocalizedDisplayName: true
+        CFBundleIconFile: Fonsterplats
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleDevelopmentRegion: sv

@@ -1,4 +1,4 @@
-# Karmen
+# Fönsterplats
 
 Lägger fönstren på Macen i delar som passar ihop, med kortkommandon. Varje skärm
 har sin egen layout, och appen ligger i menyraden.
@@ -17,8 +17,8 @@ Skärmar som är minst dubbelt så breda som höga börjar med Bred mitt, andra 
 Två delar. I layouter utan tre spalter eller rader ger ⌃⌥4 och ⌃⌥5 två
 tredjedelar av bredden från vänster eller höger.
 
-Fönster som Karmen har lagt på plats följer med när layouten eller bredden
-ändras. Flyttar man ett fönster själv släpper Karmen det.
+Fönster som Fönsterplats har lagt på plats följer med när layouten eller bredden
+ändras. Flyttar man ett fönster själv släpper Fönsterplats det.
 
 Appen behöver behörigheten Hjälpmedel (Systeminställningar > Integritet och
 säkerhet). Den gör inga nätanrop.
@@ -31,8 +31,8 @@ scripts/bygg.sh --installera  # dessutom installera i /Applications och starta
 cd Karna && swift test        # layouterna och skärmgeometrin
 ```
 
-`Karmen --prov-fonster` öppnar ett eget fönster och lägger det i alla delar på
-alla skärmar. `Karmen --prov-bild <mapp>` ritar skyltarna till bilder.
+`Fonsterplats --prov-fonster` öppnar ett eget fönster och lägger det i alla delar på
+alla skärmar. `Fonsterplats --prov-bild <mapp>` ritar skyltarna till bilder.
 
 `Karna/` är logiken utan gränssnitt. `App/Fonster.swift` läser och flyttar
 fönster, `App/Ordnare.swift` utför kommandona, `App/Skylt.swift` är rutan som

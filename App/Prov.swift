@@ -2,8 +2,8 @@ import AppKit
 import Karna
 
 /// Prov utan att röra någon annans fönster.
-///   Karmen --prov-bild <mapp>   ritar skyltarna för alla layouter, ljust och mörkt
-///   Karmen --prov-fonster       öppnar ett eget fönster och lägger det i alla delar på alla skärmar
+///   Fönsterplats --prov-bild <mapp>   ritar skyltarna för alla layouter, ljust och mörkt
+///   Fönsterplats --prov-fonster       öppnar ett eget fönster och lägger det i alla delar på alla skärmar
 enum Prov {
     static func kor(_ arg: [String]) -> Bool {
         if let i = arg.firstIndex(of: "--prov-bild"), i + 1 < arg.count {
@@ -33,7 +33,7 @@ enum Prov {
     private static func fonster() {
         let f = NSWindow(contentRect: CGRect(x: 200, y: 200, width: 500, height: 300),
                          styleMask: [.titled, .closable, .resizable, .miniaturizable], backing: .buffered, defer: false)
-        f.title = "Karmens prov"
+        f.title = "Fönsterplats prov"
         f.isReleasedWhenClosed = false
         f.orderFrontRegardless()
         print("Hjälpmedel: \(AXIsProcessTrusted())")

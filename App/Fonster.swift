@@ -110,7 +110,7 @@ struct Fonster: Equatable {
 
     private static func element(for pid: pid_t) -> AXUIElement {
         let e = AXUIElementCreateApplication(pid)
-        // En app som har hängt sig får inte låsa Karmen.
+        // En app som har hängt sig får inte låsa Fönsterplats.
         AXUIElementSetMessagingTimeout(e, 0.5)
         return e
     }

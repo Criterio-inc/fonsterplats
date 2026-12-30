@@ -112,7 +112,7 @@ final class Ordnare {
         return true
     }
 
-    /// Fönstren som ligger där Karmen lade dem följer med till den nya indelningen.
+    /// Fönstren som ligger där Fönsterplats lade dem följer med till den nya indelningen.
     private func laggOm(pa s: Skarm) {
         placeringar.removeAll { p in
             guard let r = p.fonster.ruta else { return true }

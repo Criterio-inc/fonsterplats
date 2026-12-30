@@ -1,7 +1,7 @@
 import AppKit
 import Carbon.HIToolbox
 
-/// Det Karmen kan göra med fönstren.
+/// Det Fönsterplats kan göra med fönstren.
 enum Atgard: CaseIterable {
     case del1, del2, del3, forstaTva, sistaTva, ordna, layout, vanster, hoger, bredare, smalare
 
@@ -81,7 +81,7 @@ final class Kortkommandon {
         }, 1, &typ, jag, &hanterare)
         return Atgard.allCases.enumerated().compactMap { nr, a in
             var ref: EventHotKeyRef?
-            let id = EventHotKeyID(signature: OSType(0x4B41_524D), id: UInt32(nr + 1)) // 'KARM'
+            let id = EventHotKeyID(signature: OSType(0x4650_4C54), id: UInt32(nr + 1)) // 'FPLT'
             let svar = RegisterEventHotKey(UInt32(a.tangent), UInt32(controlKey | optionKey), id,
                                            GetApplicationEventTarget(), 0, &ref)
             guard svar == noErr, let ref else { return a }

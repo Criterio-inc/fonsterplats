@@ -16,7 +16,7 @@ final class AppDelegat: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
         statusrad = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         let ikon = Layoutbild.bild(Skarmval(layout: .bredMitt), storlek: NSSize(width: 18, height: 14))
-        ikon.accessibilityDescription = "Karmen"
+        ikon.accessibilityDescription = "Fönsterplats"
         statusrad.button?.image = ikon
         let meny = NSMenu()
         meny.autoenablesItems = false
@@ -25,11 +25,11 @@ final class AppDelegat: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
         kortkommandon = Kortkommandon { [weak self] in self?.utfor($0) }
         upptagna = kortkommandon.registrera()
-        print("Karmen: \(Atgard.allCases.count - upptagna.count) av \(Atgard.allCases.count) kortkommandon registrerade")
+        print("Fönsterplats: \(Atgard.allCases.count - upptagna.count) av \(Atgard.allCases.count) kortkommandon registrerade")
         startaVidInloggningForstaGangen()
 
         if !AXIsProcessTrusted() { beOmBehorighet() }
-        print("Karmen: hjälpmedel är \(AXIsProcessTrusted() ? "på" : "av")")
+        print("Fönsterplats: hjälpmedel är \(AXIsProcessTrusted() ? "på" : "av")")
     }
 
     private func annatExemplarFinns() -> Bool {
@@ -52,7 +52,7 @@ final class AppDelegat: NSObject, NSApplicationDelegate, NSMenuDelegate {
         guard behorighetsklocka == nil else { return }
         behorighetsklocka = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] t in
             guard AXIsProcessTrusted() else { return }
-            print("Karmen: hjälpmedel slogs på")
+            print("Fönsterplats: hjälpmedel slogs på")
             t.invalidate()
             self?.behorighetsklocka = nil
         }
@@ -69,7 +69,7 @@ final class AppDelegat: NSObject, NSApplicationDelegate, NSMenuDelegate {
         meny.removeAllItems()
         let far = AXIsProcessTrusted()
         if !far {
-            lagg(i: meny, "Slå på Karmen under Hjälpmedel …", #selector(oppnaBehorighet))
+            lagg(i: meny, "Slå på Fönsterplats under Hjälpmedel …", #selector(oppnaBehorighet))
             meny.addItem(.separator())
         }
         for (nr, a) in Atgard.allCases.enumerated() {
@@ -109,8 +109,8 @@ final class AppDelegat: NSObject, NSApplicationDelegate, NSMenuDelegate {
         lagg(i: meny, "Starta vid inloggning", #selector(vaxlaInloggning)).state =
             SMAppService.mainApp.status == .enabled ? .on : .off
         meny.addItem(.separator())
-        lagg(i: meny, "Om Karmen", #selector(visaOm))
-        meny.addItem(NSMenuItem(title: "Avsluta Karmen", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
+        lagg(i: meny, "Om Fönsterplats", #selector(visaOm))
+        meny.addItem(NSMenuItem(title: "Avsluta Fönsterplats", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
     }
 
     @discardableResult
