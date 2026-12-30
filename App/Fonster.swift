@@ -57,6 +57,17 @@ struct Fonster: Equatable {
         return svar
     }
 
+    /// Apparna som har vanliga fönster framme. Kräver ingen behörighet.
+    static func apparPaSkarmen() -> [NSRunningApplication] {
+        let val: CGWindowListOption = [.optionOnScreenOnly, .excludeDesktopElements]
+        let lista = CGWindowListCopyWindowInfo(val, kCGNullWindowID) as? [[String: Any]] ?? []
+        let pid = Set(lista.filter { $0[kCGWindowLayer as String] as? Int == 0 }
+            .compactMap { $0[kCGWindowOwnerPID as String] as? pid_t })
+        return NSWorkspace.shared.runningApplications.filter {
+            pid.contains($0.processIdentifier) && $0.activationPolicy == .regular
+        }
+    }
+
     var ruta: CGRect? {
         guard let p = Self.varde(element, kAXPositionAttribute), CFGetTypeID(p) == AXValueGetTypeID(),
               let s = Self.varde(element, kAXSizeAttribute), CFGetTypeID(s) == AXValueGetTypeID() else { return nil }

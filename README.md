@@ -20,10 +20,11 @@ tredjedelar av bredden från vänster eller höger.
 Fönster som Fönsterplats har lagt på plats följer med när layouten eller bredden
 ändras. Flyttar man ett fönster själv släpper Fönsterplats det.
 
-Appen behöver behörighet att styra datorn och alla appar, annars kan den inte
-flytta fönster. macOS frågar första gången. Valet finns i Systeminställningar >
-Integritet och säkerhet, under Förbigå skydd för system och appar (Hjälpmedel i
-äldre versioner av macOS). Appen gör inga nätanrop.
+Från macOS 27.3 frågar appen om lov för en app i taget: första gången du flyttar
+ett Chrome-fönster frågar macOS om Fönsterplats får styra Chrome. ⌃⌥A frågar om de
+appar som har fönster framme. Appen ber aldrig om att få styra alla appar. I äldre
+macOS finns bara en behörighet för allt (Integritet och säkerhet > Hjälpmedel).
+Appen gör inga nätanrop.
 
 ## Bygga
 

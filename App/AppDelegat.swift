@@ -7,7 +7,8 @@ final class AppDelegat: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let ordnare = Ordnare()
     private var kortkommandon: Kortkommandon!
     private var upptagna: [Atgard] = []
-    private var behorighetsklocka: Timer?
+    /// Appar som ⌃⌥A redan har frågat om, så att ett nej inte ger samma fråga varje gång.
+    private var fragade: Set<pid_t> = []
     private let harSattInloggningNyckel = "harSattInloggning"
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -27,9 +28,6 @@ final class AppDelegat: NSObject, NSApplicationDelegate, NSMenuDelegate {
         upptagna = kortkommandon.registrera()
         print("Fönsterplats: \(Atgard.allCases.count - upptagna.count) av \(Atgard.allCases.count) kortkommandon registrerade")
         startaVidInloggningForstaGangen()
-
-        if !AXIsProcessTrusted() { beOmBehorighet() }
-        print("Fönsterplats: hjälpmedel är \(AXIsProcessTrusted() ? "på" : "av")")
     }
 
     private func annatExemplarFinns() -> Bool {
@@ -39,37 +37,37 @@ final class AppDelegat: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     private func utfor(_ a: Atgard) {
-        guard AXIsProcessTrusted() else { return beOmBehorighet() }
+        switch a {
+        case .layout, .bredare, .smalare:
+            break // Gäller skärmen och går bra utan behörighet.
+        case .ordna:
+            let nya = Fonster.apparPaSkarmen().filter {
+                !fragade.contains($0.processIdentifier) && !Behorighet.far(styra: $0)
+            }
+            fragade.formUnion(nya.map(\.processIdentifier))
+            Behorighet.be(om: nya)
+        default:
+            let app = NSWorkspace.shared.frontmostApplication
+            guard Behorighet.far(styra: app) else {
+                if let app { Behorighet.be(om: [app]) }
+                return
+            }
+        }
         ordnare.utfor(a)
     }
 
-    // MARK: Behörigheten
-
-    /// macOS egen ruta, med en knapp till rätt ställe i Systeminställningar.
-    private func beOmBehorighet() {
-        let nyckel = kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String
-        _ = AXIsProcessTrustedWithOptions([nyckel: true] as CFDictionary)
-        guard behorighetsklocka == nil else { return }
-        behorighetsklocka = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] t in
-            guard AXIsProcessTrusted() else { return }
-            print("Fönsterplats: hjälpmedel slogs på")
-            t.invalidate()
-            self?.behorighetsklocka = nil
-        }
-    }
-
-    @objc private func oppnaBehorighet() {
-        beOmBehorighet()
-        NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")!)
+    @objc private func tillatFramsta() {
+        if let app = NSWorkspace.shared.frontmostApplication { Behorighet.be(om: [app]) }
     }
 
     // MARK: Menyn
 
     func menuNeedsUpdate(_ meny: NSMenu) {
         meny.removeAllItems()
-        let far = AXIsProcessTrusted()
-        if !far {
-            lagg(i: meny, "Ge Fönsterplats behörighet …", #selector(oppnaBehorighet))
+        let framst = NSWorkspace.shared.frontmostApplication
+        let far = Behorighet.far(styra: framst)
+        if !far, let namn = framst?.localizedName {
+            lagg(i: meny, "Tillåt att fönster i \(namn) flyttas …", #selector(tillatFramsta))
             meny.addItem(.separator())
         }
         for (nr, a) in Atgard.allCases.enumerated() {
@@ -77,7 +75,7 @@ final class AppDelegat: NSObject, NSApplicationDelegate, NSMenuDelegate {
             let upptagen = upptagna.contains(a)
             let rad = lagg(i: meny, a.titel + (upptagen ? " (tangenten är upptagen)" : ""), #selector(utforFranMeny(_:)))
             rad.tag = nr
-            rad.isEnabled = far && !([.vanster, .hoger].contains(a) && NSScreen.screens.count < 2)
+            rad.isEnabled = (far || [.ordna, .layout, .bredare, .smalare].contains(a)) && !([.vanster, .hoger].contains(a) && NSScreen.screens.count < 2)
             if !upptagen {
                 rad.keyEquivalent = a.menytecken
                 rad.keyEquivalentModifierMask = [.control, .option]
