@@ -69,7 +69,7 @@ final class AppDelegat: NSObject, NSApplicationDelegate, NSMenuDelegate {
         meny.removeAllItems()
         let far = AXIsProcessTrusted()
         if !far {
-            lagg(i: meny, "Slå på Fönsterplats under Hjälpmedel …", #selector(oppnaBehorighet))
+            lagg(i: meny, "Ge Fönsterplats behörighet …", #selector(oppnaBehorighet))
             meny.addItem(.separator())
         }
         for (nr, a) in Atgard.allCases.enumerated() {

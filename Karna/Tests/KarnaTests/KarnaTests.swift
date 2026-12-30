@@ -2,7 +2,7 @@ import XCTest
 @testable import Karna
 
 final class KarnaTests: XCTestCase {
-    // Pärs skärmar 2026-12-30, vända till origo uppe till vänster.
+    // En bred skärm med en laptop till vänster, vända till origo uppe till vänster.
     let bred = CGRect(x: 0, y: 30, width: 3440, height: 1353)
     let laptop = CGRect(x: -1512, y: 32, width: 1512, height: 950)
 

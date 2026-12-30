@@ -7,7 +7,7 @@ final class Ordnare {
         let fonster: Fonster
         var skarm: String
         var plats: Plats
-        /// Rutan fönstret fick. Har den ändrats har Pär flyttat fönstret själv, och då släpps det.
+        /// Rutan fönstret fick. Har den ändrats har någon flyttat fönstret för hand, och då släpps det.
         var ruta: CGRect
     }
 

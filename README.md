@@ -20,14 +20,17 @@ tredjedelar av bredden från vänster eller höger.
 Fönster som Fönsterplats har lagt på plats följer med när layouten eller bredden
 ändras. Flyttar man ett fönster själv släpper Fönsterplats det.
 
-Appen behöver behörigheten Hjälpmedel (Systeminställningar > Integritet och
-säkerhet). Den gör inga nätanrop.
+Appen behöver behörighet att styra datorn och alla appar, annars kan den inte
+flytta fönster. macOS frågar första gången. Valet finns i Systeminställningar >
+Integritet och säkerhet, under Förbigå skydd för system och appar (Hjälpmedel i
+äldre versioner av macOS). Appen gör inga nätanrop.
 
 ## Bygga
 
 ```bash
 scripts/bygg.sh               # bygg och signera med Developer ID
 scripts/bygg.sh --installera  # dessutom installera i /Applications och starta
+scripts/release.sh            # notariserad skivavbild på skrivbordet
 cd Karna && swift test        # layouterna och skärmgeometrin
 ```
 
@@ -37,3 +40,17 @@ alla skärmar. `Fonsterplats --prov-bild <mapp>` ritar skyltarna till bilder.
 `Karna/` är logiken utan gränssnitt. `App/Fonster.swift` läser och flyttar
 fönster, `App/Ordnare.swift` utför kommandona, `App/Skylt.swift` är rutan som
 visar layouten.
+
+## Öppen källkod
+
+Koden får du använda, ändra och dela enligt MIT-licensen i `LICENSE`. Gör du en
+egen version, ge den ett eget namn och en egen ikon så att ingen blandar ihop den
+med [originalet](https://appar.critero.se/fonsterplats/).
+
+För att bygga själv behöver du Xcode och
+[XcodeGen](https://github.com/yonaskolb/XcodeGen), och för en signerad app ett eget
+Developer ID. Signeringen och notariseringen i `scripts/` är skrivna för vårt eget
+certifikat och behöver bytas mot ditt.
+
+Hittar du ett fel kan du öppna ett ärende här eller mejla
+kontakt@criteroconsulting.se.
