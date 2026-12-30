@@ -37,6 +37,9 @@ final class AppDelegat: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     private func utfor(_ a: Atgard) {
+        // Rutan om behörighet är redan framme.
+        guard NSApp.modalWindow == nil else { return }
+        NSLog("Fönsterplats: %@", a.titel)
         switch a {
         case .layout, .bredare, .smalare:
             break // Gäller skärmen och går bra utan behörighet.

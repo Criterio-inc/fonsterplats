@@ -7,7 +7,9 @@ import Karna
 enum Prov {
     static func kor(_ arg: [String]) -> Bool {
         if let i = arg.firstIndex(of: "--prov-bild"), i + 1 < arg.count {
-            bilder(till: URL(fileURLWithPath: arg[i + 1]))
+            let mapp = URL(fileURLWithPath: arg[i + 1])
+            bilder(till: mapp)
+            ruta(till: mapp)
             exit(0)
         }
         if arg.contains("--prov-fonster") {
@@ -28,6 +30,14 @@ enum Prov {
                     .write(to: mapp.appendingPathComponent("skylt-\(l.rawValue)-\(lage).png"))
             }
         }
+    }
+
+    private static func ruta(till mapp: URL) {
+        let r = Behorighet.ruta(for: ["Google Chrome"])
+        r.layout()
+        guard let vy = r.window.contentView, let rep = vy.bitmapImageRepForCachingDisplay(in: vy.bounds) else { exit(1) }
+        vy.cacheDisplay(in: vy.bounds, to: rep)
+        try? rep.representation(using: .png, properties: [:])?.write(to: mapp.appendingPathComponent("behorighet.png"))
     }
 
     private static func fonster() {
