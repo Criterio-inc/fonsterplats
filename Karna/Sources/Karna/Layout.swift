@@ -34,6 +34,17 @@ public enum Layout: String, CaseIterable, Codable, Sendable {
         }
     }
 
+    /// Delarna spalt för spalt från vänster, och uppifrån och ned i varje spalt.
+    var spalter: [[Int]] {
+        switch self {
+        case .bredMitt, .treLika: [[0], [1], [2]]
+        case .storVanster: [[0], [1, 2]]
+        case .storHoger: [[0, 1], [2]]
+        case .rader: [[0, 1, 2]]
+        case .tvaDelar: [[0], [1]]
+        }
+    }
+
     public var antal: Int { self == .tvaDelar ? 2 : 3 }
 
     public static let andelsspann: ClosedRange<CGFloat> = 0.3...0.8
@@ -106,8 +117,10 @@ public struct Skarmval: Codable, Equatable, Sendable {
     }
 
     /// Platsens ruta på skärmen. `yta` är skärmen utan menyrad och docka.
-    public func ruta(for plats: Plats, i yta: CGRect, mellanrum: CGFloat) -> CGRect {
-        let delar = self.delar
+    /// `minsta` är storleken på fönster som inte går att krympa till sin del. De får vad de behöver,
+    /// och delarna bredvid blir så mycket mindre.
+    public func ruta(for plats: Plats, i yta: CGRect, mellanrum: CGFloat, minsta: [Int: CGSize] = [:]) -> CGRect {
+        let delar = anpassadeDelar(minsta, yta: yta, mellanrum: mellanrum)
         let andel: CGRect
         switch plats {
         case .del(let i):
@@ -128,6 +141,43 @@ public struct Skarmval: Codable, Equatable, Sendable {
         let y0 = (inre.minY + andel.minY * inre.height + mellanrum / 2).rounded()
         let y1 = (inre.minY + andel.maxY * inre.height - mellanrum / 2).rounded()
         return CGRect(x: x0, y: y0, width: x1 - x0, height: y1 - y0)
+    }
+
+    private func anpassadeDelar(_ minsta: [Int: CGSize], yta: CGRect, mellanrum: CGFloat) -> [CGRect] {
+        var svar = delar
+        guard !minsta.isEmpty else { return svar }
+        // En punkt extra, så att avrundningen inte gör delen för liten.
+        func bredd(_ i: Int) -> CGFloat { minsta[i].map { $0.width > 0 ? ($0.width + mellanrum + 1) / (yta.width - mellanrum) : 0 } ?? 0 }
+        func hojd(_ i: Int) -> CGFloat { minsta[i].map { $0.height > 0 ? ($0.height + mellanrum + 1) / (yta.height - mellanrum) : 0 } ?? 0 }
+        let spalter = layout.spalter
+        let bredder = Self.jamka(spalter.map { delar[$0[0]].width }, minsta: spalter.map { $0.map(bredd).max() ?? 0 })
+        var x: CGFloat = 0
+        for (spalt, b) in zip(spalter, bredder) {
+            var y: CGFloat = 0
+            for (i, h) in zip(spalt, Self.jamka(spalt.map { delar[$0].height }, minsta: spalt.map(hojd))) {
+                svar[i] = CGRect(x: x, y: y, width: b, height: h)
+                y += h
+            }
+            x += b
+        }
+        return svar
+    }
+
+    /// Ger varje del minst det den behöver och tar det från de andra i proportion till deras storlek.
+    /// Får allt inte plats behålls de önskade måtten.
+    static func jamka(_ onskade: [CGFloat], minsta: [CGFloat]) -> [CGFloat] {
+        guard minsta.reduce(0, +) <= 1 else { return onskade }
+        var svar = onskade
+        var lasta = Set<Int>()
+        while true {
+            let tranga = svar.indices.filter { !lasta.contains($0) && svar[$0] < minsta[$0] - 1e-9 }
+            if tranga.isEmpty { return svar }
+            for i in tranga { svar[i] = minsta[i]; lasta.insert(i) }
+            let fria = svar.indices.filter { !lasta.contains($0) }
+            let kvar = 1 - lasta.reduce(0) { $0 + svar[$1] }
+            let summa = fria.reduce(0) { $0 + onskade[$1] }
+            for i in fria { svar[i] = onskade[i] / summa * kvar }
+        }
     }
 
     /// Delen vars mitt ligger närmast fönstrets, för fönster som inte har placerats än.
