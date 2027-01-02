@@ -28,6 +28,7 @@ final class AppDelegat: NSObject, NSApplicationDelegate, NSMenuDelegate {
         upptagna = kortkommandon.registrera()
         print("Fönsterplats: \(Atgard.allCases.count - upptagna.count) av \(Atgard.allCases.count) kortkommandon registrerade")
         startaVidInloggningForstaGangen()
+        Minnesvakt.starta()
     }
 
     private func annatExemplarFinns() -> Bool {
